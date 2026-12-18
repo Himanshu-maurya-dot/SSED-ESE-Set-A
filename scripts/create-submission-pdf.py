@@ -14,11 +14,39 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+from pygments import highlight
+from pygments.formatters import ImageFormatter
+from pygments.lexers import JavascriptLexer
 
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "Online-Bookstore-Kubernetes-Submission.pdf"
 SCREENSHOTS = ROOT / "screenshots"
+
+
+def create_code_screenshot(source: Path, destination: Path):
+    formatter = ImageFormatter(
+        style="monokai",
+        font_name="Consolas",
+        font_size=20,
+        line_numbers=True,
+        line_number_chars=3,
+        image_pad=24,
+        line_pad=6,
+        image_format="png",
+    )
+    highlight(source.read_text(encoding="utf-8"), JavascriptLexer(), formatter, outfile=str(destination))
+
+
+SCREENSHOTS.mkdir(exist_ok=True)
+create_code_screenshot(
+    ROOT / "frontend" / "src" / "main.jsx",
+    SCREENSHOTS / "22-frontend-source-code.png",
+)
+create_code_screenshot(
+    ROOT / "backend" / "src" / "server.js",
+    SCREENSHOTS / "23-backend-source-code.png",
+)
 
 styles = getSampleStyleSheet()
 styles.add(ParagraphStyle(
@@ -137,6 +165,36 @@ story.append(Paragraph(
     styles["BodyText"],
 ))
 add_image(SCREENSHOTS / "14-visible-order-output.png", "Visible order response in the frontend")
+story.append(PageBreak())
+story.append(Paragraph("Key Application Code", styles["Heading1"]))
+story.append(Paragraph(
+    "The following source screenshots are taken directly from the submitted application files. "
+    "Line numbers make it easy to compare the excerpts with the repository.",
+    styles["BodyText"],
+))
+story.append(Spacer(1, 4 * mm))
+story.append(Paragraph("Frontend — React catalogue and demo order", styles["Heading2"]))
+story.append(Paragraph(
+    "The React component requests <font name=\"Courier\">/api/books</font> when it loads, "
+    "keeps the returned catalogue in component state, and renders each book as a card. "
+    "Clicking “Place demo order” sends that book’s ID to "
+    "<font name=\"Courier\">POST /api/orders</font>. The response message and order ID are "
+    "shown inline so the user can see the successful result.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "22-frontend-source-code.png", "Source screenshot: frontend/src/main.jsx")
+story.append(PageBreak())
+story.append(Paragraph("Backend — Express API, PostgreSQL and metrics", styles["Heading1"]))
+story.append(Paragraph(
+    "The backend reads its listening port and PostgreSQL connection string from environment "
+    "variables. It initializes the books table and starter catalogue, exposes health/readiness "
+    "checks, and serves the catalogue and demo-order endpoints. A Prometheus counter records "
+    "requests with method, route and HTTP status labels; "
+    "<font name=\"Courier\">/metrics</font> returns that counter together with default process metrics. "
+    "The controlled HTTP 500 endpoint is provided for testing the Grafana alert.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "23-backend-source-code.png", "Source screenshot: backend/src/server.js")
 story.append(PageBreak())
 story.append(Paragraph("Kubernetes and Monitoring Evidence", styles["Heading1"]))
 story.append(Paragraph(

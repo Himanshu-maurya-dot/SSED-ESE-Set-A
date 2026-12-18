@@ -206,7 +206,7 @@ The helper script creates command-output evidence:
 Generate the reviewed submission PDF (Python 3 required):
 
 ```powershell
-py -m pip install --user "reportlab<5" "pillow<13"
+py -m pip install --user "reportlab<5" "pillow<13" pygments
 py scripts/create-submission-pdf.py
 ```
 
