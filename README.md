@@ -21,6 +21,7 @@ Replace `himanshu-maurya-dot` if using another Docker Hub account:
 
 - `himanshu-maurya-dot/bookstore-backend:1.0.0`
 - `himanshu-maurya-dot/bookstore-frontend:1.0.0`
+- Updated frontend image verified locally: `himanshu-maurya-dot/bookstore-frontend:1.0.1`
 
 For this verified Kind deployment, the images were also loaded directly from the
 local Docker daemon and pushed to the lab's local registry:
