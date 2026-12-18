@@ -74,6 +74,24 @@ Grafana: http://localhost:30301
 
 The local URLs use NodePort, so no cloud provider is required.
 
+When Docker Desktop or Kind does not publish NodePorts to Windows, start the
+exact host-access port forwards instead:
+
+```powershell
+kubectl port-forward -n bookstore service/frontend 30081:80
+kubectl port-forward -n bookstore service/prometheus 30091:9090
+kubectl port-forward -n bookstore service/grafana 30301:3000
+```
+
+Then open:
+
+- http://localhost:30081
+- http://localhost:30091
+- http://localhost:30301
+
+These `kubectl port-forward` processes remain running intentionally; stop the
+matching terminal/session only when the access is no longer needed.
+
 ## Application verification
 
 ```powershell
