@@ -211,5 +211,6 @@ py scripts/create-submission-pdf.py
 ```
 
 The generated `Online-Bookstore-Kubernetes-Submission.pdf` includes the tested
-URLs, implementation review, order input/output screenshots, Prometheus target,
-dashboard, alert evidence, and known limitations.
+URLs, implementation review, frontend/backend source and Dockerfile screenshots
+with explanations, order input/output screenshots, Prometheus target, dashboard,
+alert evidence, and known limitations.

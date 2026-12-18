@@ -16,7 +16,7 @@ from reportlab.platypus import (
 )
 from pygments import highlight
 from pygments.formatters import ImageFormatter
-from pygments.lexers import JavascriptLexer
+from pygments.lexers import DockerLexer, JavascriptLexer
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +24,7 @@ OUT = ROOT / "Online-Bookstore-Kubernetes-Submission.pdf"
 SCREENSHOTS = ROOT / "screenshots"
 
 
-def create_code_screenshot(source: Path, destination: Path):
+def create_code_screenshot(source: Path, destination: Path, lexer):
     formatter = ImageFormatter(
         style="monokai",
         font_name="Consolas",
@@ -35,17 +35,29 @@ def create_code_screenshot(source: Path, destination: Path):
         line_pad=6,
         image_format="png",
     )
-    highlight(source.read_text(encoding="utf-8"), JavascriptLexer(), formatter, outfile=str(destination))
+    highlight(source.read_text(encoding="utf-8"), lexer, formatter, outfile=str(destination))
 
 
 SCREENSHOTS.mkdir(exist_ok=True)
 create_code_screenshot(
     ROOT / "frontend" / "src" / "main.jsx",
     SCREENSHOTS / "22-frontend-source-code.png",
+    JavascriptLexer(),
 )
 create_code_screenshot(
     ROOT / "backend" / "src" / "server.js",
     SCREENSHOTS / "23-backend-source-code.png",
+    JavascriptLexer(),
+)
+create_code_screenshot(
+    ROOT / "frontend" / "Dockerfile",
+    SCREENSHOTS / "24-frontend-dockerfile.png",
+    DockerLexer(),
+)
+create_code_screenshot(
+    ROOT / "backend" / "Dockerfile",
+    SCREENSHOTS / "25-backend-dockerfile.png",
+    DockerLexer(),
 )
 
 styles = getSampleStyleSheet()
@@ -195,6 +207,24 @@ story.append(Paragraph(
     styles["BodyText"],
 ))
 add_image(SCREENSHOTS / "23-backend-source-code.png", "Source screenshot: backend/src/server.js")
+story.append(PageBreak())
+story.append(Paragraph("Docker Containerization", styles["Heading1"]))
+story.append(Paragraph(
+    "The frontend Dockerfile uses a multi-stage build: Node.js installs dependencies and compiles "
+    "the Vite app, then a smaller Nginx image serves only the generated static files. This keeps "
+    "build tools out of the running frontend container.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "24-frontend-dockerfile.png", "Dockerfile screenshot: frontend/Dockerfile")
+story.append(Spacer(1, 3 * mm))
+story.append(Paragraph(
+    "The backend Dockerfile uses Node.js Alpine, installs production dependencies only, copies "
+    "the application source, and runs as a dedicated non-root user. Its container health check "
+    "calls <font name=\"Courier\">/health</font>; the PostgreSQL connection is supplied at runtime "
+    "through <font name=\"Courier\">DATABASE_URL</font> rather than being baked into the image.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "25-backend-dockerfile.png", "Dockerfile screenshot: backend/Dockerfile")
 story.append(PageBreak())
 story.append(Paragraph("Kubernetes and Monitoring Evidence", styles["Heading1"]))
 story.append(Paragraph(
