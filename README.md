@@ -20,23 +20,26 @@ This project deploys the supplied React, Node.js/Express, and PostgreSQL applica
 Replace `himanshu-maurya-dot` if using another Docker Hub account:
 
 - `himanshu-maurya-dot/bookstore-backend:1.0.0`
-- `himanshu-maurya-dot/bookstore-frontend:1.0.0`
-- Updated frontend image verified locally: `himanshu-maurya-dot/bookstore-frontend:1.0.1`
+- `himanshu-maurya-dot/bookstore-frontend:1.0.1`
 
 For this verified Kind deployment, the images were also loaded directly from the
 local Docker daemon and pushed to the lab's local registry:
 
 - `localhost:5000/bookstore-backend:1.0.0`
-- `localhost:5000/bookstore-frontend:1.0.0`
+- `localhost:5000/bookstore-frontend:1.0.1`
+
+Docker Hub push was attempted but denied because this machine did not have
+working Docker Hub credentials. The local-registry images are usable only from
+this Docker/Kind host and are not public registry links.
 
 Build and push:
 
 ```powershell
 docker login
 docker build -t himanshu-maurya-dot/bookstore-backend:1.0.0 ./backend
-docker build -t himanshu-maurya-dot/bookstore-frontend:1.0.0 ./frontend
+docker build -t himanshu-maurya-dot/bookstore-frontend:1.0.1 ./frontend
 docker push himanshu-maurya-dot/bookstore-backend:1.0.0
-docker push himanshu-maurya-dot/bookstore-frontend:1.0.0
+docker push himanshu-maurya-dot/bookstore-frontend:1.0.1
 ```
 
 ## Docker Compose verification
@@ -63,7 +66,7 @@ The frontend is available through NodePort `30080`:
 
 - Docker Desktop: http://localhost:30081
 - Minikube: `minikube service frontend -n bookstore --url`
-- Ingress: http://bookstore.local (add `bookstore.local` to hosts when the nginx ingress controller is installed)
+- Optional Ingress: http://bookstore.local (requires an installed nginx ingress controller and a hosts/DNS mapping; not configured/verified in the current Kind cluster)
 
 Prometheus: http://localhost:30091
 
@@ -88,6 +91,12 @@ Then open:
 - http://localhost:30081
 - http://localhost:30091
 - http://localhost:30301
+
+These are local-only URLs on the computer running Docker/Kind; they are not
+public links for another computer. The detached port-forward processes survive
+closing this editor/chat tab, but not stopping Docker Desktop, Kind, Windows, or
+the forwards themselves. Restart the three `kubectl port-forward` commands
+above after a cluster restart or a forwarded Pod restart.
 
 These `kubectl port-forward` processes remain running intentionally; stop the
 matching terminal/session only when the access is no longer needed.
@@ -144,8 +153,8 @@ Import `grafana/online-bookstore-dashboard.json`. The dashboard title is **Onlin
 
 1. HTTP Request Rate
 2. HTTP Requests by Status Code
-3. Backend CPU Usage
-4. Backend Pod Availability
+3. Backend CPU Usage (from `process_cpu_seconds_total`)
+4. Backend Availability (Prometheus `up` for `bookstore-backend`)
 
 ## Alert rule
 
@@ -157,7 +166,16 @@ sum(rate(http_requests_total{status_code=~"5.."}[5m]))
 clamp_min(sum(rate(http_requests_total[5m])), 0.001) * 100
 ```
 
-Evaluation interval: 1 minute. Pending duration: 2 minutes. There is no data-state alert, preventing false alerts during idle periods.
+The rule also requires `sum(rate(http_requests_total[5m])) > 0.05`
+(approximately 15 requests per five minutes) to avoid alerting on idle or
+near-idle traffic. Evaluation interval: 1 minute. Pending duration: 2 minutes.
+No-data state is `OK`.
+
+The sample container CPU query in the question returns no series in this Kind
+setup because cAdvisor/container CPU metrics are not exposed to Prometheus.
+The dashboard therefore uses the backend process CPU counter exported by
+`prom-client`; it is measured in CPU cores and is visible without adding a
+cluster-wide privileged cAdvisor deployment.
 
 Controlled alert test:
 
@@ -184,3 +202,14 @@ The helper script creates command-output evidence:
 ```powershell
 ./scripts/capture-evidence.ps1
 ```
+
+Generate the reviewed submission PDF (Python 3 required):
+
+```powershell
+py -m pip install --user "reportlab<5" "pillow<13"
+py scripts/create-submission-pdf.py
+```
+
+The generated `Online-Bookstore-Kubernetes-Submission.pdf` includes the tested
+URLs, implementation review, order input/output screenshots, Prometheus target,
+dashboard, alert evidence, and known limitations.

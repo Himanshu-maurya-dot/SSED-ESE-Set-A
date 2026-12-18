@@ -1,0 +1,174 @@
+from pathlib import Path
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "Online-Bookstore-Kubernetes-Submission.pdf"
+SCREENSHOTS = ROOT / "screenshots"
+
+styles = getSampleStyleSheet()
+styles.add(ParagraphStyle(
+    name="CoverTitle", parent=styles["Title"], alignment=TA_CENTER,
+    textColor=colors.HexColor("#172554"), leading=30, spaceAfter=12,
+))
+styles.add(ParagraphStyle(
+    name="Small", parent=styles["BodyText"], fontSize=8, leading=11,
+))
+styles.add(ParagraphStyle(
+    name="URL", parent=styles["BodyText"], textColor=colors.HexColor("#1d4ed8"),
+    fontSize=9, leading=13,
+))
+
+doc = SimpleDocTemplate(
+    str(OUT), pagesize=A4, rightMargin=17 * mm, leftMargin=17 * mm,
+    topMargin=16 * mm, bottomMargin=16 * mm,
+    title="Online Bookstore Kubernetes Deployment and Monitoring",
+    author="Himanshu Maurya",
+)
+
+story = [
+    Spacer(1, 23 * mm),
+    Paragraph("Online Bookstore", styles["CoverTitle"]),
+    Paragraph("Kubernetes Deployment, Monitoring & Verification", styles["Heading2"]),
+    Spacer(1, 8 * mm),
+    Paragraph("Submission evidence and final implementation review", styles["Heading3"]),
+    Spacer(1, 6 * mm),
+    Paragraph("<b>Name:</b> Himanshu Maurya", styles["BodyText"]),
+    Paragraph("<b>University roll number:</b> 202401100300124", styles["BodyText"]),
+    Paragraph("<b>Cluster:</b> Kind (ssed-cluster), namespace bookstore", styles["BodyText"]),
+    Paragraph("<b>Fork:</b> https://github.com/Himanshu-maurya-dot/SSED-ESE-Set-A", styles["URL"]),
+    Paragraph("<b>Pull request:</b> https://github.com/atindeRR/SSED-ESE-Set-A/pull/22", styles["URL"]),
+    Spacer(1, 7 * mm),
+    Paragraph("Working local URLs (while Docker/Kind and background forwards are running):", styles["Heading3"]),
+    Paragraph('Frontend: <link href="http://localhost:30081">http://localhost:30081</link>', styles["URL"]),
+    Paragraph('Prometheus: <link href="http://localhost:30091">http://localhost:30091</link>', styles["URL"]),
+    Paragraph('Grafana: <link href="http://localhost:30301">http://localhost:30301</link>', styles["URL"]),
+    Paragraph("Grafana demo login: admin / admin (change before any shared/production use)", styles["Small"]),
+    Spacer(1, 8 * mm),
+    Paragraph(
+        "These localhost addresses are host-local, not public internet URLs. The detached "
+        "kubectl port-forward processes keep them available after closing this chat/terminal, "
+        "but they stop if the computer, Docker Desktop, Kind cluster, or process is stopped.",
+        styles["BodyText"],
+    ),
+    PageBreak(),
+    Paragraph("Implementation Review", styles["Heading1"]),
+]
+
+review_rows = [
+    ["Area", "Final review"],
+    ["Frontend + backend", "React frontend and Express/PostgreSQL backend built and running; catalogue and demo order tested."],
+    ["Kubernetes", "Namespace, Deployments, Services, ConfigMap, Secret, PVC, NodePort and Ingress manifests present; all app/monitoring pods were Ready; PVC Bound."],
+    ["Metrics", "Backend /metrics exports HTTP counters and process metrics; Prometheus backend target UP."],
+    ["Dashboard", "Four panels: HTTP request rate, status codes, backend process CPU, backend scrape availability."],
+    ["Alert", "Grafana 5xx rule: &gt;5% for 2 minutes, 1-minute interval, minimum traffic &gt;0.05 req/s, no-data OK. Controlled errors activated it at about 46%."],
+    ["Registry", "Docker Hub push was denied because usable Docker Hub credentials were unavailable. Images were loaded into Kind and pushed to the local registry localhost:5000; not publicly accessible."],
+    ["Limits", "The assignment's container_cpu_usage_seconds_total query returned no series because this Kind setup has no cAdvisor scrape. Dashboard uses backend process_cpu_seconds_total as the available CPU metric. Ingress hostname was not configured/verified; use the working localhost forwards."],
+    ["Security", "The sample Kubernetes Secret uses demo credentials. Replace them before any real/shared deployment; the documented Grafana admin password is also the demo default."],
+]
+
+review_table = Table(
+    [[Paragraph(str(cell), styles["Small"]) for cell in row] for row in review_rows],
+    colWidths=[33 * mm, 143 * mm],
+    repeatRows=1,
+)
+review_table.setStyle(TableStyle([
+    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#172554")),
+    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cbd5e1")),
+    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f1f5f9")]),
+    ("LEFTPADDING", (0, 0), (-1, -1), 6),
+    ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+    ("TOPPADDING", (0, 0), (-1, -1), 6),
+    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+]))
+story += [
+    review_table,
+    Spacer(1, 4 * mm),
+    Paragraph("PromQL verification", styles["Heading2"]),
+    Paragraph("<b>HTTP rate:</b> sum(rate(http_requests_total[5m]))", styles["Small"]),
+    Paragraph("<b>Status counts:</b> sum by(status_code)(http_requests_total)", styles["Small"]),
+    Paragraph("<b>CPU panel:</b> sum(rate(process_cpu_seconds_total{job=&quot;bookstore-backend&quot;}[5m]))", styles["Small"]),
+    Paragraph("<b>Backend availability:</b> max(up{job=&quot;bookstore-backend&quot;}) = 1", styles["Small"]),
+    Paragraph(
+        "<b>Provided container CPU query:</b> executed; no data in this cluster because cAdvisor metrics are absent. "
+        "This limitation and the available process-CPU substitute are stated above and in README.",
+        styles["Small"],
+    ),
+    PageBreak(),
+    Paragraph("Application Input and Output", styles["Heading1"]),
+    Paragraph("Input: select a book and click “Place demo order”.", styles["BodyText"]),
+]
+
+
+def add_image(path: Path, caption: str):
+    if path.exists():
+        story.append(Spacer(1, 3 * mm))
+        story.append(Paragraph(caption, styles["Heading3"]))
+        img = Image(str(path))
+        max_width = 170 * mm
+        max_height = 205 * mm
+        scale = min(max_width / img.imageWidth, max_height / img.imageHeight, 1)
+        img.drawWidth = img.imageWidth * scale
+        img.drawHeight = img.imageHeight * scale
+        story.append(img)
+
+
+add_image(SCREENSHOTS / "13-visible-order-input.png", "Book catalogue before the order request")
+story.append(PageBreak())
+story.append(Paragraph("Successful Demo Order", styles["Heading1"]))
+story.append(Paragraph(
+    "The backend accepted the order and the UI displayed the generated order ID without relying on a browser alert.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "14-visible-order-output.png", "Visible order response in the frontend")
+story.append(PageBreak())
+story.append(Paragraph("Kubernetes and Monitoring Evidence", styles["Heading1"]))
+story.append(Paragraph(
+    "Kubernetes pod, service, and Bound PVC output is preserved in "
+    "screenshots/01-kubernetes-resources.txt in the repository.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "19-prometheus-target-details-cropped.png", "Prometheus backend scrape target UP")
+story.append(PageBreak())
+story.append(Paragraph("Grafana dashboard", styles["Heading1"]))
+add_image(SCREENSHOTS / "21-grafana-dashboard-top.png", "Live dashboard: HTTP request rate and status codes")
+story.append(PageBreak())
+add_image(SCREENSHOTS / "20-grafana-dashboard-bottom.png", "Live dashboard: backend process CPU and availability")
+story.append(PageBreak())
+story.append(Paragraph("Grafana alert test", styles["Heading1"]))
+story.append(Paragraph(
+    "A paced test sent 60 requests to the controlled HTTP 500 endpoint. The 5-minute 5xx "
+    "rate exceeded the 5% threshold while meeting the minimum-traffic guard; the alert entered active state.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "18-grafana-alert-firing-details-cropped.png", "Grafana alert group showing the firing state")
+story.append(PageBreak())
+story.append(Paragraph("Submission Notes", styles["Heading1"]))
+story.append(Paragraph(
+    "Source, Dockerfiles, Kubernetes manifests, Prometheus configuration, Grafana dashboard/alert "
+    "exports, query outputs, and screenshots are in the fork. See README.md for reproducible "
+    "commands and runtime limitations. The PR contains the requested student identity and task summary.",
+    styles["BodyText"],
+))
+story.append(Spacer(1, 5 * mm))
+story.append(Paragraph("Repository: https://github.com/Himanshu-maurya-dot/SSED-ESE-Set-A", styles["URL"]))
+story.append(Paragraph("Pull request: https://github.com/atindeRR/SSED-ESE-Set-A/pull/22", styles["URL"]))
+
+doc.build(story)
+print(OUT)

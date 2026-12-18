@@ -11,7 +11,7 @@
                                                                          "id":  1,
                                                                          "orgId":  1,
                                                                          "title":  "Online Bookstore 5xx Error Rate Above 5 Percent",
-                                                                         "condition":  "C",
+                                                                         "condition":  "B",
                                                                          "data":  [
                                                                                       {
                                                                                           "refId":  "A",
@@ -22,27 +22,15 @@
                                                                                                                 },
                                                                                           "datasourceUid":  "prometheus",
                                                                                           "model":  {
-                                                                                                        "expr":  "sum(rate(http_requests_total{status_code=~\"5..\"}[5m]))",
+                                                                                                        "expr":  "(\n  sum(rate(http_requests_total{status_code=~\"5..\"}[5m]))\n  / clamp_min(sum(rate(http_requests_total[5m])), 0.001)\n  * 100\n)\nand\n(sum(rate(http_requests_total[5m])) \u003e 0.05)\n",
+                                                                                                        "instant":  true,
                                                                                                         "intervalMs":  1000,
-                                                                                                        "maxDataPoints":  43200
+                                                                                                        "maxDataPoints":  43200,
+                                                                                                        "refId":  "A"
                                                                                                     }
                                                                                       },
                                                                                       {
                                                                                           "refId":  "B",
-                                                                                          "queryType":  "",
-                                                                                          "relativeTimeRange":  {
-                                                                                                                    "from":  600,
-                                                                                                                    "to":  0
-                                                                                                                },
-                                                                                          "datasourceUid":  "prometheus",
-                                                                                          "model":  {
-                                                                                                        "expr":  "clamp_min(sum(rate(http_requests_total[5m])), 0.001)",
-                                                                                                        "intervalMs":  1000,
-                                                                                                        "maxDataPoints":  43200
-                                                                                                    }
-                                                                                      },
-                                                                                      {
-                                                                                          "refId":  "C",
                                                                                           "queryType":  "",
                                                                                           "relativeTimeRange":  {
                                                                                                                     "from":  0,
@@ -50,18 +38,48 @@
                                                                                                                 },
                                                                                           "datasourceUid":  "__expr__",
                                                                                           "model":  {
-                                                                                                        "expression":  "$A / $B * 100",
+                                                                                                        "conditions":  [
+                                                                                                                           {
+                                                                                                                               "evaluator":  {
+                                                                                                                                                 "params":  [
+                                                                                                                                                                0
+                                                                                                                                                            ],
+                                                                                                                                                 "type":  "gt"
+                                                                                                                                             },
+                                                                                                                               "operator":  {
+                                                                                                                                                "type":  "and"
+                                                                                                                                            },
+                                                                                                                               "query":  {
+                                                                                                                                             "params":  [
+                                                                                                                                                            "B"
+                                                                                                                                                        ]
+                                                                                                                                         },
+                                                                                                                               "reducer":  {
+                                                                                                                                               "params":  [
+
+                                                                                                                                                          ],
+                                                                                                                                               "type":  "last"
+                                                                                                                                           },
+                                                                                                                               "type":  "query"
+                                                                                                                           }
+                                                                                                                       ],
+                                                                                                        "datasource":  {
+                                                                                                                           "type":  "__expr__",
+                                                                                                                           "uid":  "__expr__"
+                                                                                                                       },
+                                                                                                        "expression":  "A",
                                                                                                         "intervalMs":  1000,
                                                                                                         "maxDataPoints":  43200,
-                                                                                                        "type":  "math"
+                                                                                                        "refId":  "B",
+                                                                                                        "type":  "threshold"
                                                                                                     }
                                                                                       }
                                                                                   ],
-                                                                         "updated":  "2026-12-18T04:45:41Z",
+                                                                         "updated":  "2026-12-18T05:42:16Z",
                                                                          "intervalSeconds":  60,
                                                                          "version":  1,
                                                                          "uid":  "bookstore-5xx-alert",
-                                                                         "namespace_uid":  "ag7m3x5jdidxcc",
+                                                                         "namespace_uid":  "bg7m8yuy2jfnkb",
                                                                          "rule_group":  "bookstore-alerts",
                                                                          "no_data_state":  "OK",
                                                                          "exec_err_state":  "OK",

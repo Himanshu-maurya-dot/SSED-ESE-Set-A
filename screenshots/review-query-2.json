@@ -1,0 +1,35 @@
+﻿{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "vector",
+                 "result":  [
+                                {
+                                    "metric":  {
+                                                   "status_code":  "200"
+                                               },
+                                    "value":  [
+                                                  1797572606.218,
+                                                  "1039"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "status_code":  "201"
+                                               },
+                                    "value":  [
+                                                  1797572606.218,
+                                                  "10"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "status_code":  "304"
+                                               },
+                                    "value":  [
+                                                  1797572606.218,
+                                                  "2"
+                                              ]
+                                }
+                            ]
+             }
+}

@@ -2,6 +2,7 @@
   "id": null,
   "uid": "online-bookstore",
   "title": "Online Bookstore Monitoring",
+  "description": "CPU uses the backend process CPU counter because this Kind setup does not expose cAdvisor metrics. Availability reports Prometheus scrape health.",
   "timezone": "browser",
   "schemaVersion": 39,
   "refresh": "15s",
@@ -28,15 +29,15 @@
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", pod=~\"backend.*\", container!=\"\", container!=\"POD\"}[5m]))", "legendFormat": "backend CPU cores", "refId": "A"}]
+      "targets": [{"expr": "sum(rate(process_cpu_seconds_total{job=\"bookstore-backend\"}[5m]))", "legendFormat": "backend process CPU cores", "refId": "A"}]
     },
     {
       "id": 4,
-      "title": "Backend Pod Availability",
+      "title": "Backend Availability",
       "type": "stat",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "sum(kube_pod_status_ready{namespace=\"bookstore\", pod=~\"backend.*\", condition=\"true\"}) or vector(0)", "legendFormat": "ready pods", "refId": "A"}]
+      "targets": [{"expr": "max(up{job=\"bookstore-backend\"})", "legendFormat": "backend scrape up (1=available)", "refId": "A"}]
     }
   ]
 }
