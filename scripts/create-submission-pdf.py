@@ -226,6 +226,44 @@ story.append(Paragraph(
 ))
 add_image(SCREENSHOTS / "25-backend-dockerfile.png", "Dockerfile screenshot: backend/Dockerfile")
 story.append(PageBreak())
+story.append(Paragraph("Docker Desktop — Local Image Inventory", styles["Heading1"]))
+story.append(Paragraph(
+    "This Docker Desktop screenshot shows locally available bookstore-related image tags, "
+    "including version 1.0.1, alongside localhost registry entries. The image names are "
+    "partially truncated in the captured table. These are local-host images; Docker Hub "
+    "publishing was not completed because usable registry credentials were unavailable.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "26-docker-desktop-local-images.png", "User-provided screenshot: Docker Desktop local image list")
+story.append(PageBreak())
+story.append(Paragraph("Docker Desktop — Standalone Run Troubleshooting", styles["Heading1"]))
+story.append(Paragraph(
+    "The next two screenshots are from manual standalone container runs that exited with "
+    "errors. They are included transparently as troubleshooting evidence, not as proof of a "
+    "healthy application. The final Kubernetes deployment was separately verified with its "
+    "application Pods Ready and the backend Prometheus target UP.",
+    styles["BodyText"],
+))
+story.append(Spacer(1, 4 * mm))
+story.append(Paragraph("Frontend test container: backend name not resolvable", styles["Heading2"]))
+story.append(Paragraph(
+    "Nginx reports that it cannot resolve the upstream host <font name=\"Courier\">backend</font>. "
+    "That service name is available only on a shared Compose/Kubernetes network; a standalone "
+    "<font name=\"Courier\">docker run</font> container does not automatically join that network.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "27-docker-desktop-frontend-run-error.png", "User-provided Docker Desktop frontend container log (exited)")
+story.append(PageBreak())
+story.append(Paragraph("Backend test container: PostgreSQL connection refused", styles["Heading1"]))
+story.append(Paragraph(
+    "The log shows a connection attempt to <font name=\"Courier\">localhost:5432</font> inside "
+    "the backend container, where PostgreSQL is not running. The backend must receive a "
+    "DATABASE_URL that points to the database service on the shared container/Kubernetes network. "
+    "The Kubernetes deployment provides PostgreSQL through its Service DNS name.",
+    styles["BodyText"],
+))
+add_image(SCREENSHOTS / "28-docker-desktop-backend-run-error.png", "User-provided Docker Desktop backend container log (exited)")
+story.append(PageBreak())
 story.append(Paragraph("Kubernetes and Monitoring Evidence", styles["Heading1"]))
 story.append(Paragraph(
     "Kubernetes pod, service, and Bound PVC output is preserved in "

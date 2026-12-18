@@ -32,6 +32,14 @@ Docker Hub push was attempted but denied because this machine did not have
 working Docker Hub credentials. The local-registry images are usable only from
 this Docker/Kind host and are not public registry links.
 
+Docker Desktop screenshot evidence is included in `screenshots/26-28-*.png`.
+The image inventory shows local image tags. The two container-log screenshots
+are failed standalone `docker run` attempts: the frontend could not resolve the
+`backend` service name outside a shared container network, and the backend tried
+to connect to PostgreSQL on its own `localhost`. These troubleshooting captures
+are not the final deployment state; the Kubernetes Pods and backend scrape were
+verified healthy using the Kubernetes Service DNS configuration.
+
 Build and push:
 
 ```powershell
@@ -212,5 +220,6 @@ py scripts/create-submission-pdf.py
 
 The generated `Online-Bookstore-Kubernetes-Submission.pdf` includes the tested
 URLs, implementation review, frontend/backend source and Dockerfile screenshots
-with explanations, order input/output screenshots, Prometheus target, dashboard,
-alert evidence, and known limitations.
+with explanations, Docker Desktop image inventory and clearly labeled standalone
+container troubleshooting screenshots, order input/output screenshots, Prometheus
+target, dashboard, alert evidence, and known limitations.
