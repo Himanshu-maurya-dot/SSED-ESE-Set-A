@@ -1,0 +1,80 @@
+﻿{
+    "Online Bookstore":  [
+                             {
+                                 "name":  "bookstore-alerts",
+                                 "interval":  "1m",
+                                 "rules":  [
+                                               {
+                                                   "expr":  "",
+                                                   "for":  "2m",
+                                                   "grafana_alert":  {
+                                                                         "id":  1,
+                                                                         "orgId":  1,
+                                                                         "title":  "Online Bookstore 5xx Error Rate Above 5 Percent",
+                                                                         "condition":  "C",
+                                                                         "data":  [
+                                                                                      {
+                                                                                          "refId":  "A",
+                                                                                          "queryType":  "",
+                                                                                          "relativeTimeRange":  {
+                                                                                                                    "from":  600,
+                                                                                                                    "to":  0
+                                                                                                                },
+                                                                                          "datasourceUid":  "prometheus",
+                                                                                          "model":  {
+                                                                                                        "expr":  "sum(rate(http_requests_total{status_code=~\"5..\"}[5m]))",
+                                                                                                        "intervalMs":  1000,
+                                                                                                        "maxDataPoints":  43200
+                                                                                                    }
+                                                                                      },
+                                                                                      {
+                                                                                          "refId":  "B",
+                                                                                          "queryType":  "",
+                                                                                          "relativeTimeRange":  {
+                                                                                                                    "from":  600,
+                                                                                                                    "to":  0
+                                                                                                                },
+                                                                                          "datasourceUid":  "prometheus",
+                                                                                          "model":  {
+                                                                                                        "expr":  "clamp_min(sum(rate(http_requests_total[5m])), 0.001)",
+                                                                                                        "intervalMs":  1000,
+                                                                                                        "maxDataPoints":  43200
+                                                                                                    }
+                                                                                      },
+                                                                                      {
+                                                                                          "refId":  "C",
+                                                                                          "queryType":  "",
+                                                                                          "relativeTimeRange":  {
+                                                                                                                    "from":  0,
+                                                                                                                    "to":  0
+                                                                                                                },
+                                                                                          "datasourceUid":  "__expr__",
+                                                                                          "model":  {
+                                                                                                        "expression":  "$A / $B * 100",
+                                                                                                        "intervalMs":  1000,
+                                                                                                        "maxDataPoints":  43200,
+                                                                                                        "type":  "math"
+                                                                                                    }
+                                                                                      }
+                                                                                  ],
+                                                                         "updated":  "2026-12-18T04:45:41Z",
+                                                                         "intervalSeconds":  60,
+                                                                         "version":  1,
+                                                                         "uid":  "bookstore-5xx-alert",
+                                                                         "namespace_uid":  "ag7m3x5jdidxcc",
+                                                                         "rule_group":  "bookstore-alerts",
+                                                                         "no_data_state":  "OK",
+                                                                         "exec_err_state":  "OK",
+                                                                         "provenance":  "file",
+                                                                         "is_paused":  false,
+                                                                         "metadata":  {
+                                                                                          "editor_settings":  {
+                                                                                                                  "simplified_query_and_expressions_section":  false
+                                                                                                              }
+                                                                                      }
+                                                                     }
+                                               }
+                                           ]
+                             }
+                         ]
+}

@@ -35,6 +35,14 @@ async function initDb() {
 }
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+app.get('/ready', async (_req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ready' });
+  } catch (error) {
+    res.status(503).json({ status: 'not ready' });
+  }
+});
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
   catch (e) { next(e); }
@@ -50,6 +58,9 @@ app.post('/api/books', async (req, res, next) => {
 });
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
+}));
+app.get('/api/test/500', (_req, res) => res.status(500).json({
+  error: 'Controlled 500 response for alert testing'
 }));
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);

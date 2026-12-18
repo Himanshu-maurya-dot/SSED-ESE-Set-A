@@ -1,0 +1,42 @@
+{
+  "id": null,
+  "uid": "online-bookstore",
+  "title": "Online Bookstore Monitoring",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP Request Rate",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(rate(http_requests_total[5m]))", "legendFormat": "requests/s", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "title": "HTTP Requests by Status Code",
+      "type": "bargauge",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (status_code) (http_requests_total)", "legendFormat": "{{status_code}}", "refId": "A"}]
+    },
+    {
+      "id": 3,
+      "title": "Backend CPU Usage",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", pod=~\"backend.*\", container!=\"\", container!=\"POD\"}[5m]))", "legendFormat": "backend CPU cores", "refId": "A"}]
+    },
+    {
+      "id": 4,
+      "title": "Backend Pod Availability",
+      "type": "stat",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(kube_pod_status_ready{namespace=\"bookstore\", pod=~\"backend.*\", condition=\"true\"}) or vector(0)", "legendFormat": "ready pods", "refId": "A"}]
+    }
+  ]
+}
